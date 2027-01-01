@@ -218,6 +218,22 @@
     addEventListener('storage',e=>{if(e.key==='devanshi-display-settings'){try{preferences={...defaults,...JSON.parse(e.newValue||'{}')};applySettings();}catch(err){}}});
     applySettings();
 
+
+    const admissionForm=document.getElementById('admissionForm');
+    const formProgress=document.getElementById('formProgress');
+    const updateFormProgress=()=>{const fields=[...admissionForm.querySelectorAll('input:not([type=checkbox]),select,textarea')];const completed=fields.filter(f=>f.value.trim()).length;formProgress.style.width=(completed/fields.length*100)+'%';};
+    admissionForm.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('input',updateFormProgress));
+    admissionForm.addEventListener('submit',e=>{
+      e.preventDefault();
+      if(!admissionForm.reportValidity())return;
+      const data=new FormData(admissionForm);
+      const labels=[['Student','studentName'],['Date of birth','dob'],['Gender','gender'],['Parent / guardian','guardian'],['Education','education'],['Mobile','mobile'],['Alternate mobile','alternate'],['Email','email'],['Address','address'],['Course','course'],['Preferred batch','batch'],['Learning mode','mode'],['Start timeline','start'],['Learning goals','goals'],['Heard about us','source']];
+      const lines=['DEVANSHI COMPUTER COACHING CLASSES','NEW STUDENT REGISTRATION ENQUIRY',''];
+      labels.forEach(([label,key])=>{const value=data.get(key);if(value)lines.push(label+': '+value);});
+      lines.push('','I agree to be contacted about this enquiry.');
+      document.getElementById('formSuccess').textContent='Your enquiry is ready. WhatsApp will open so you can review and send it.';
+      window.open('https://wa.me/917972131072?text='+encodeURIComponent(lines.join(String.fromCharCode(10))),'_blank','noopener');
+    });
   </script>
 </body>
 </html>
