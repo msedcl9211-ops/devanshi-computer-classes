@@ -16,4 +16,4 @@ document.addEventListener('click',e=>{if(!e.target.closest('.dd'))document.query
 <script>const $=id=>document.getElementById(id);
 const show=()=>$('out').srcdoc=$('ed').value;$('ed').oninput=show;show();
 
-</script></body></html>
+</script><script>if(window!==top){document.querySelectorAll("header,footer,.banner,body>.alt").forEach(e=>e.remove())}</script></body></html>

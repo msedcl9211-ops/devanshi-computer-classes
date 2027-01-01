@@ -13,4 +13,4 @@ let i=0,start=0;function load(){$('text').textContent=list[i];$('box').value='';
 $('box').oninput=()=>{const v=$('box').value,t=list[i];if(!start)start=Date.now();
 const ok=[...v].filter((c,n)=>c===t[n]).length,acc=v?Math.round(ok/v.length*100):100,min=Math.max(Date.now()-start,1000)/60000;
 $('res').textContent=v===t?'🎉 Done! '+Math.round(t.length/5/min)+' words per minute':'Accuracy: '+acc+'%'};
-$('next').onclick=()=>{i=(i+1)%list.length;load()};load();</script></body></html>
+$('next').onclick=()=>{i=(i+1)%list.length;load()};load();</script><script>if(window!==top){document.querySelectorAll("header,footer,.banner,body>.alt").forEach(e=>e.remove())}</script></body></html>
