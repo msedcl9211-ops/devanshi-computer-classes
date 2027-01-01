@@ -126,7 +126,7 @@ else:
     <section class="registration-section" id="registration">
       <div class="registration-wrap">
         <div class="section-kicker">ADMISSIONS / ENQUIRY</div>
-        <div class="registration-heading"><div><span class="registration-pill"><i></i> ENQUIRIES OPEN</span><h2>Start your<br><span class="gradient-text">learning journey.</span></h2></div><p>Tell us a little about yourself and what you would like to learn. Complete the form and send your enquiry directly to the centre on WhatsApp.</p></div>
+        <div class="registration-heading"><div><span class="registration-pill"><i></i> ENQUIRIES OPEN</span><h2>Start your<br><span class="gradient-text">learning journey.</span></h2></div><p>Tell us a little about yourself and what you would like to learn. Complete the form and send your enquiry directly to the centre.</p></div>
         <div class="registration-shell">
           <aside class="registration-aside"><span class="form-aside-kicker">YOUR NEXT CHAPTER</span><div class="form-aside-art"><div class="form-orbit"></div><div class="form-laptop"><span>DEVANSHI</span><b>&lt;/&gt;</b><small>CREATE SOMETHING GREAT</small></div><i>✦</i><em>↗</em></div><h3>Big ideas begin with one small step.</h3><p>Share your details and the team can guide you about available courses, batches and the next steps.</p><div class="aside-contact"><span>NEED HELP?</span><a href="tel:7972131072">+91 79721 31072 ↗</a><a href="mailto:nitintangde2@gmail.com">nitintangde2@gmail.com</a></div><div class="aside-number">01 <span> / ADMISSION ENQUIRY</span></div></aside>
           <form class="admission-form" id="admissionForm">
@@ -156,8 +156,8 @@ else:
               <label class="field full-field">How did you hear about us?<select name="source"><option value="">Select an option</option><option>Google Search</option><option>Friend / Family</option><option>Social Media</option><option>Nearby / Walk-in</option><option>Other</option></select></label>
               <label class="consent-field full-field"><input type="checkbox" name="consent" required><span>I confirm that the information provided is accurate and agree that the centre may contact me about this enquiry. <b>*</b></span></label>
             </div></fieldset>
-            <div class="form-submit-row"><div><strong>Almost there.</strong><small>Your enquiry will open in WhatsApp for you to send.</small></div><button class="btn btn-primary submit-admission" type="submit">Send registration enquiry <span>↗</span></button></div>
-            <p class="form-privacy">Please do not enter passwords, payment card details or other sensitive information. This form prepares a WhatsApp message; it does not store an application in a student database.</p>
+            <div class="form-submit-row"><div><strong>Almost there.</strong><small>Your enquiry is emailed to the centre.</small></div><button class="btn btn-primary submit-admission" type="submit">Send registration enquiry <span>↗</span></button></div>
+            <p class="form-privacy">Please do not enter passwords, payment card details or other sensitive information. Your details are sent by email through the FormSubmit service.</p>
             <div class="form-success" id="formSuccess" role="status" aria-live="polite"></div>
           </form>
         </div>
@@ -240,6 +240,21 @@ else:
     applySettings();
 
 
+async function sendForm(fields,box,form){
+  box.textContent='Sending…';
+  const btn=form.querySelector('button:not([type=reset])');btn.disabled=true;
+  const wa='https://wa.me/918275043815?text='+encodeURIComponent(Object.entries(fields).map(([k,v])=>k+': '+v).join('\n'));
+  try{
+    const res=await fetch('https://formsubmit.co/ajax/nitintangde2@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...fields,_subject:'New student registration'})});
+    const out=await res.json();
+    if(!res.ok||String(out.success)!=='true')throw new Error(out.message);
+    form.reset();box.textContent='✅ Registration sent. We will contact you.';
+  }catch(e){
+    box.textContent='❌ Not sent. Please try again, or ';
+    const a=document.createElement('a');a.href=wa;a.target='_blank';a.rel='noopener';a.textContent='send it on WhatsApp';box.append(a);
+  }
+  btn.disabled=false;
+}
     const admissionForm=document.getElementById('admissionForm');
     const formProgress=document.getElementById('formProgress');
     const updateFormProgress=()=>{const fields=[...admissionForm.querySelectorAll('input:not([type=checkbox]),select,textarea')];const completed=fields.filter(f=>f.value.trim()).length;formProgress.style.width=(completed/fields.length*100)+'%';};
@@ -249,11 +264,9 @@ else:
       if(!admissionForm.reportValidity())return;
       const data=new FormData(admissionForm);
       const labels=[['Student','studentName'],['Date of birth','dob'],['Gender','gender'],['Parent / guardian','guardian'],['Education','education'],['Mobile','mobile'],['Alternate mobile','alternate'],['Email','email'],['Address','address'],['Course','course'],['Preferred batch','batch'],['Learning mode','mode'],['Start timeline','start'],['Learning goals','goals'],['Heard about us','source']];
-      const lines=['DEVANSHI COMPUTER COACHING CLASSES','NEW STUDENT REGISTRATION ENQUIRY',''];
-      labels.forEach(([label,key])=>{const value=data.get(key);if(value)lines.push(label+': '+value);});
-      lines.push('','I agree to be contacted about this enquiry.');
-      document.getElementById('formSuccess').textContent='Your enquiry is ready. WhatsApp will open so you can review and send it.';
-      window.open('https://wa.me/918275043815?text='+encodeURIComponent(lines.join(String.fromCharCode(10))),'_blank','noopener');
+      const fields={};
+      labels.forEach(([label,key])=>{const value=data.get(key);if(value)fields[label]=value;});
+      sendForm(fields,document.getElementById('formSuccess'),admissionForm);
     });
   </script>
 <script>document.querySelectorAll('.x-game').forEach(f=>f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>f.style.height=d.querySelector('section').offsetHeight+2+'px';new ResizeObserver(fit).observe(d.querySelector('section'))}catch(e){}}));</script>
