@@ -103,6 +103,19 @@
     </div></section>
   </main>
 
+
+  <button class="settings-launcher" id="settingsLauncher" aria-label="Open website settings" aria-controls="settingsPanel" aria-expanded="false"><span class="settings-launcher-icon">⚙</span><span>DISPLAY</span><i></i></button>
+  <div class="settings-backdrop" id="settingsBackdrop"></div>
+  <aside class="settings-panel" id="settingsPanel" aria-label="Website appearance settings" aria-hidden="true">
+    <div class="settings-panel-head"><div><span class="settings-overline">YOUR EXPERIENCE</span><h2>Display studio<span>✦</span></h2><p>Make this space feel just right.</p></div><button class="settings-close" id="settingsClose" aria-label="Close settings">×</button></div>
+    <div class="settings-live-preview"><div class="preview-window"><span></span><span></span><span></span><b> Aa </b></div><div><strong>Preview your style</strong><small>Changes apply instantly</small></div><span class="preview-spark">✧</span></div>
+    <section class="setting-group"><div class="setting-heading"><div><span class="setting-index">01</span><h3>Appearance</h3></div><small>Choose your theme</small></div><div class="theme-options" role="group" aria-label="Color theme"><button class="theme-option" data-theme-choice="light"><span class="theme-swatch light-swatch">☀</span><b>Light</b></button><button class="theme-option" data-theme-choice="dark"><span class="theme-swatch dark-swatch">☾</span><b>Dark</b></button><button class="theme-option" data-theme-choice="system"><span class="theme-swatch system-swatch">◐</span><b>System</b></button></div></section>
+    <section class="setting-group"><div class="setting-heading"><div><span class="setting-index">02</span><h3>Accent colour</h3></div><small>Add your signature</small></div><div class="accent-options" role="group" aria-label="Accent colour"><button data-accent="blue" aria-label="Blue accent"></button><button data-accent="violet" aria-label="Violet accent"></button><button data-accent="pink" aria-label="Pink accent"></button><button data-accent="mint" aria-label="Mint accent"></button><button data-accent="sunset" aria-label="Sunset accent"></button></div></section>
+    <section class="setting-group"><div class="setting-heading"><div><span class="setting-index">03</span><h3>Reading comfort</h3></div><small id="textSizeLabel">100%</small></div><div class="range-row"><span>A</span><input id="textSizeControl" type="range" min="90" max="120" step="5" value="100" aria-label="Text size"><strong>A</strong></div><div class="setting-hint">Adjust the text size across the website.</div></section>
+    <section class="setting-group setting-toggles"><label class="toggle-row"><span><b>High contrast</b><small>Make text and borders clearer</small></span><input id="contrastControl" type="checkbox"><i></i></label><label class="toggle-row"><span><b>Reduce animations</b><small>Keep movement to a minimum</small></span><input id="motionControl" type="checkbox"><i></i></label></section>
+    <div class="settings-panel-foot"><button id="resetSettings" class="reset-settings">↺ Reset settings</button><span><i></i> Saved on this device</span></div>
+  </aside>
+
   <footer class="site-footer"><div class="footer-top"><a class="brand footer-brand" href="#top"><span class="brand-mark">D<span>✦</span></span><span class="brand-copy"><strong>DEVANSHI</strong><small>COMPUTER COACHING CLASSES</small></span></a><p>Learn with curiosity.<br>Create with confidence.</p><a class="back-top" href="#top">BACK TO TOP ↑</a></div><div class="footer-bottom"><span>© <span id="year">2027</span> Devanshi Computer Coaching Classes. All rights reserved.</span><span>MADE FOR CURIOUS MINDS <b>✳</b></span></div></footer>
 
   <script>
@@ -119,6 +132,45 @@
     const sections=[...document.querySelectorAll('main section[id]')];
     const navObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){const id=entry.target.id;mainNav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));}}),{rootMargin:'-35% 0px -55% 0px'});
     sections.forEach(section=>navObserver.observe(section));
+
+    // Display Studio: accessible, persistent appearance preferences.
+    const settingsLauncher=document.getElementById('settingsLauncher');
+    const settingsPanel=document.getElementById('settingsPanel');
+    const settingsBackdrop=document.getElementById('settingsBackdrop');
+    const closeSettings=()=>{settingsPanel.classList.remove('is-open');settingsBackdrop.classList.remove('is-visible');settingsPanel.setAttribute('aria-hidden','true');settingsLauncher.setAttribute('aria-expanded','false');};
+    const openSettings=()=>{settingsPanel.classList.add('is-open');settingsBackdrop.classList.add('is-visible');settingsPanel.setAttribute('aria-hidden','false');settingsLauncher.setAttribute('aria-expanded','true');document.getElementById('settingsClose').focus();};
+    settingsLauncher.addEventListener('click',()=>settingsPanel.classList.contains('is-open')?closeSettings():openSettings());
+    document.getElementById('settingsClose').addEventListener('click',closeSettings);
+    settingsBackdrop.addEventListener('click',closeSettings);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings();});
+    const defaults={theme:'system',accent:'blue',textSize:100,contrast:false,reduceMotion:false};
+    let preferences={...defaults};
+    try{preferences={...defaults,...JSON.parse(localStorage.getItem('devanshi-display-settings')||'{}')};}catch(e){}
+    const applySettings=()=>{
+      const resolved=preferences.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):preferences.theme;
+      document.documentElement.dataset.theme=resolved;
+      document.documentElement.dataset.accent=preferences.accent;
+      document.documentElement.style.setProperty('--user-text-scale',preferences.textSize/100);
+      document.documentElement.classList.toggle('high-contrast',!!preferences.contrast);
+      document.documentElement.classList.toggle('reduce-motion',!!preferences.reduceMotion);
+      document.querySelectorAll('[data-theme-choice]').forEach(b=>{const selected=b.dataset.themeChoice===preferences.theme;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
+      document.querySelectorAll('[data-accent]').forEach(b=>{const selected=b.dataset.accent===preferences.accent;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
+      document.getElementById('textSizeControl').value=preferences.textSize;
+      document.getElementById('textSizeLabel').textContent=preferences.textSize+'%';
+      document.getElementById('contrastControl').checked=!!preferences.contrast;
+      document.getElementById('motionControl').checked=!!preferences.reduceMotion;
+      document.querySelector('meta[name="theme-color"]').content=resolved==='dark'?'#080d1c':'#f6f8fc';
+    };
+    const saveSettings=()=>{localStorage.setItem('devanshi-display-settings',JSON.stringify(preferences));applySettings();};
+    document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{preferences.theme=b.dataset.themeChoice;saveSettings();}));
+    document.querySelectorAll('[data-accent]').forEach(b=>b.addEventListener('click',()=>{preferences.accent=b.dataset.accent;saveSettings();}));
+    document.getElementById('textSizeControl').addEventListener('input',e=>{preferences.textSize=Number(e.target.value);saveSettings();});
+    document.getElementById('contrastControl').addEventListener('change',e=>{preferences.contrast=e.target.checked;saveSettings();});
+    document.getElementById('motionControl').addEventListener('change',e=>{preferences.reduceMotion=e.target.checked;saveSettings();});
+    document.getElementById('resetSettings').addEventListener('click',()=>{preferences={...defaults};saveSettings();});
+    addEventListener('storage',e=>{if(e.key==='devanshi-display-settings'){try{preferences={...defaults,...JSON.parse(e.newValue||'{}')};applySettings();}catch(err){}}});
+    applySettings();
+
   </script>
 </body>
 </html>
