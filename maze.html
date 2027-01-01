@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Maze | Devanshi Computer Coaching Classes</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="wrap"><strong><a href="index.html" style="color:#fff;text-decoration:none">💻 Devanshi Computer Coaching Classes</a></strong><nav><a href="index.html">Home</a><details class="dd"><summary>Courses</summary><div><a href="courses.html">All courses</a><a href="basic-computer.html">Basic Computer</a><a href="ms-office.html">MS Office</a><a href="programming.html">Programming</a></div></details><a href="about.html">About</a><details class="dd"><summary>Gallery</summary><div><a href="gallery.html">All gallery</a><a href="photos.html">Photos</a><a href="videos.html">Videos</a></div></details><details class="dd"><summary>Play & Code</summary><div><a href="practice.html">All activities</a><a href="maze.html">Robot Maze</a><a href="editor.html">Code Editor</a><a href="quiz.html">Quiz</a><a href="bug-hunt.html">Bug Hunt</a><a href="typing.html">Typing Test</a></div></details><details class="dd"><summary>Contact</summary><div><a href="contact.html">Contact us</a><a href="register.html">Registration form</a></div></details></nav></div></header>
+<div class="hero banner"><div class="wrap"><h1>Robot Maze</h1><p>Learn sequencing by programming a robot</p></div></div><section class=""><div class="wrap"><div class="card" id="g1"><div class="two">
+<div><div id="maze"></div></div>
+<div><h3 id="lvl"></h3><p>Add commands to guide the robot to the ⭐, then press Run.</p>
+<div class="row"><button class="btn" data-c="up">⬆ up</button><button class="btn" data-c="down">⬇ down</button><button class="btn" data-c="left">⬅ left</button><button class="btn" data-c="right">➡ right</button></div>
+<div id="program"></div>
+<div class="row"><button class="btn green" id="run">▶ Run</button><button class="btn dark" id="undo">Undo</button><button class="btn dark" id="clear">Clear</button></div>
+<div class="msg" id="mmsg"></div></div></div></div>
+
+</div></section>
+<section class="alt"><div class="wrap" style="text-align:center"><h2>Learn with us</h2><p class="sub">Start with the 7-Day Free Trial</p><a class="btn pink" href="register.html">Join Now</a></div></section>
+<footer><div class="wrap"><strong>Devanshi Computer Coaching Classes</strong><p>Bhanudas Nagar, near RCC Classes, Chh. Sambhajinagar</p><p><a href="tel:+917972131072">7972131072</a> · <a href="https://wa.me/918275043815">WhatsApp 8275043815</a> · <a href="mailto:nitintangde2@gmail.com">nitintangde2@gmail.com</a></p></div></footer>
+<script>document.querySelectorAll('.dd').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.dd').forEach(o=>{if(o!==d)o.open=false})}));
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))document.querySelectorAll('.dd').forEach(d=>d.open=false)});</script>
+<script>const $=id=>document.getElementById(id);
+/* Robot maze: R robot, S star, # wall */
+const levels=[
+ ['R.....','......','......','...S..','......','......'],
+ ['R.#...','..#...','..#...','......','.####.','.....S'],
+ ['R...#.','###.#.','....#.','.####.','......','####S.']];
+let L=0,pos,cmds=[],busy=false;
+function find(ch){const y=levels[L].findIndex(r=>r.includes(ch));return[levels[L][y].indexOf(ch),y]}
+function draw(){
+  $('maze').innerHTML=levels[L].flatMap((r,y)=>[...r].map((c,x)=>{
+    const robot=x===pos[0]&&y===pos[1];
+    return '<div class="'+(c==='#'?'wall':'')+'">'+(robot?'🤖':c==='S'?'⭐':'')+'</div>'})).join('');
+  $('lvl').textContent='Level '+(L+1)+' of '+levels.length;
+  $('program').textContent=cmds.map(c=>c+'();').join(' ')||'// your program';
+}
+function reset(){pos=find('R');draw()}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(!busy&&cmds.length<40){cmds.push(b.dataset.c);$('mmsg').textContent='';reset()}});
+$('undo').onclick=()=>{if(!busy){cmds.pop();reset()}};
+$('clear').onclick=()=>{if(!busy){cmds=[];$('mmsg').textContent='';reset()}};
+$('run').onclick=async()=>{
+  if(busy||!cmds.length)return;busy=true;reset();
+  const step={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+  for(const c of cmds){
+    await new Promise(r=>setTimeout(r,300));
+    const x=pos[0]+step[c][0],y=pos[1]+step[c][1];
+    const cell=levels[L][y]?.[x];
+    if(!cell||cell==='#'){$('mmsg').textContent='💥 Bump! Fix your program and try again.';busy=false;return}
+    pos=[x,y];draw();
+    if(cell==='S'){
+      $('mmsg').textContent=L<levels.length-1?'🎉 Level complete! Next level loading…':'🏆 You finished every level!';
+      await new Promise(r=>setTimeout(r,1400));
+      L=(L+1)%levels.length;cmds=[];reset();busy=false;return}
+  }
+  $('mmsg').textContent='Not at the star yet. Add more commands.';busy=false;
+};
+reset();
+
+</script></body></html>

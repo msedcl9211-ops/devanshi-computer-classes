@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding Quiz | Devanshi Computer Coaching Classes</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="wrap"><strong><a href="index.html" style="color:#fff;text-decoration:none">💻 Devanshi Computer Coaching Classes</a></strong><nav><a href="index.html">Home</a><details class="dd"><summary>Courses</summary><div><a href="courses.html">All courses</a><a href="basic-computer.html">Basic Computer</a><a href="ms-office.html">MS Office</a><a href="programming.html">Programming</a></div></details><a href="about.html">About</a><details class="dd"><summary>Gallery</summary><div><a href="gallery.html">All gallery</a><a href="photos.html">Photos</a><a href="videos.html">Videos</a></div></details><details class="dd"><summary>Play & Code</summary><div><a href="practice.html">All activities</a><a href="maze.html">Robot Maze</a><a href="editor.html">Code Editor</a><a href="quiz.html">Quiz</a><a href="bug-hunt.html">Bug Hunt</a><a href="typing.html">Typing Test</a></div></details><details class="dd"><summary>Contact</summary><div><a href="contact.html">Contact us</a><a href="register.html">Registration form</a></div></details></nav></div></header>
+<div class="hero banner"><div class="wrap"><h1>Coding Quiz</h1><p>Four quick questions</p></div></div><section class=""><div class="wrap"><div class="card" id="g3"><h3 id="q"></h3><div id="opts"></div><div class="msg" id="qmsg"></div></div>
+</div></section>
+<section class="alt"><div class="wrap" style="text-align:center"><h2>Learn with us</h2><p class="sub">Start with the 7-Day Free Trial</p><a class="btn pink" href="register.html">Join Now</a></div></section>
+<footer><div class="wrap"><strong>Devanshi Computer Coaching Classes</strong><p>Bhanudas Nagar, near RCC Classes, Chh. Sambhajinagar</p><p><a href="tel:+917972131072">7972131072</a> · <a href="https://wa.me/918275043815">WhatsApp 8275043815</a> · <a href="mailto:nitintangde2@gmail.com">nitintangde2@gmail.com</a></p></div></footer>
+<script>document.querySelectorAll('.dd').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.dd').forEach(o=>{if(o!==d)o.open=false})}));
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))document.querySelectorAll('.dd').forEach(d=>d.open=false)});</script>
+<script>const $=id=>document.getElementById(id);
+const quiz=[
+ ['What does HTML describe?',['Page structure','Page colors only','A database'],0],
+ ['Which keyword makes a value you cannot reassign?',['let','const','var'],1],
+ ['What does a loop do?',['Deletes code','Repeats steps','Styles text'],1],
+ ['What is 5 + "5" in JavaScript?',['10','"55"','Error'],1]];
+let n=0,score=0;
+function ask(){
+  $('opts').innerHTML='';
+  if(n===quiz.length){$('q').textContent='Your score: '+score+' / '+quiz.length;
+    const r=document.createElement('button');r.className='btn';r.textContent='Play again';r.onclick=()=>{n=score=0;$('qmsg').textContent='';ask()};$('opts').append(r);return}
+  const[q,o,a]=quiz[n];$('q').textContent=q;
+  o.forEach((text,i)=>{const b=document.createElement('button');b.className='btn opt';b.textContent=text;
+    b.onclick=()=>{if(i===a)score++;$('qmsg').textContent=i===a?'✅ Correct!':'❌ The answer is '+o[a];n++;ask()};$('opts').append(b)});
+}
+ask();
+
+</script></body></html>
